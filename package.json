@@ -1,0 +1,38 @@
+{
+  "name": "work-task-tracker",
+  "productName": "Трекер рабочих задач",
+  "version": "1.0.0",
+  "description": "Личный трекер рабочих задач для Windows",
+  "author": "Work Task Tracker",
+  "main": "main.cjs",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "build:windows": "electron-builder --win portable --x64"
+  },
+  "build": {
+    "appId": "work.task.tracker",
+    "artifactName": "WorkTaskTracker-Windows-x64.exe",
+    "directories": {
+      "output": "build"
+    },
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "tasks.cjs",
+      "renderer/**/*",
+      "assets/icon.png"
+    ],
+    "win": {
+      "signAndEditExecutable": false,
+      "icon": "assets/icon.ico"
+    },
+    "portable": {
+      "requestExecutionLevel": "user"
+    }
+  },
+  "devDependencies": {
+    "electron": "45.5.0",
+    "electron-builder": "26.18.0"
+  }
+}

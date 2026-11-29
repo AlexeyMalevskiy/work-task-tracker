@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Трекер рабочих задач</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar" aria-label="Навигация">
+      <div class="brand">
+        <span class="brand-mark" data-icon="brand"></span>
+        <span>Трекер задач<small>Рабочее пространство</small></span>
+      </div>
+      <nav class="navigation" aria-label="Подборки задач">
+        <button type="button" data-scope="all" aria-pressed="true"><span data-icon="grid"></span><span>Все задачи</span><span class="nav-count" id="count-all">0</span></button>
+        <button type="button" data-scope="today" aria-pressed="false"><span data-icon="calendar"></span><span>Сегодня</span><span class="nav-count" id="count-today">0</span></button>
+        <button type="button" data-scope="overdue" aria-pressed="false"><span data-icon="alert"></span><span>Просрочены</span><span class="nav-count" id="count-overdue">0</span></button>
+        <button type="button" data-scope="done" aria-pressed="false"><span data-icon="check-circle"></span><span>Выполненные</span><span class="nav-count" id="count-done">0</span></button>
+      </nav>
+      <div class="sidebar-foot">
+        <div class="progress-header"><span>Общий прогресс</span><strong id="progress-number">0%</strong></div>
+        <progress id="progress-bar" aria-label="Общий прогресс" max="100" value="0"></progress>
+        <p id="progress-label">Выполнено 0 из 0</p>
+        <div class="local-status"><span data-icon="lock"></span> Данные на этом компьютере</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="header">
+        <div>
+          <div class="current-date"><span data-icon="calendar"></span><time id="current-date"></time></div>
+          <h1>Трекер рабочих задач</h1>
+        </div>
+        <button type="button" class="button button-primary new-task" data-action="add">
+          <span data-icon="plus"></span> Новая задача
+        </button>
+      </header>
+
+      <section class="summary" aria-label="Сводка по задачам">
+        <button type="button" class="metric" data-scope="all">
+          <span class="metric-icon metric-all" data-icon="layers"></span>
+          <span class="metric-copy"><span>Всего задач</span><strong id="metric-all">0</strong></span>
+        </button>
+        <button type="button" class="metric" data-scope="doing">
+          <span class="metric-icon metric-doing" data-icon="clock"></span>
+          <span class="metric-copy"><span>В работе</span><strong id="metric-doing">0</strong></span>
+        </button>
+        <button type="button" class="metric" data-scope="done">
+          <span class="metric-icon metric-done" data-icon="check-circle"></span>
+          <span class="metric-copy"><span>Выполнено</span><strong id="metric-done">0</strong></span>
+        </button>
+        <button type="button" class="metric" data-scope="overdue">
+          <span class="metric-icon metric-overdue" data-icon="alert"></span>
+          <span class="metric-copy"><span>Просрочено</span><strong id="metric-overdue">0</strong></span>
+        </button>
+      </section>
+
+      <section class="work" aria-labelledby="view-heading">
+        <div class="view-header">
+          <h2 id="view-heading">Все задачи</h2>
+          <div class="view-switch" aria-label="Режим отображения">
+            <button type="button" data-view="board" aria-pressed="true"><span data-icon="columns"></span> Доска</button>
+            <button type="button" data-view="list" aria-pressed="false"><span data-icon="list"></span> Список</button>
+          </div>
+        </div>
+        <div class="toolbar">
+          <label class="search"><span data-icon="search"></span><input id="search" type="search" placeholder="Поиск задач" aria-label="Поиск задач"></label>
+          <div class="filters">
+            <label class="select-filter">
+              <span data-icon="flag"></span>
+              <select id="filter-priority" aria-label="Фильтр по приоритету">
+                <option value="">Приоритет</option>
+                <option value="high">Высокий</option>
+                <option value="normal">Средний</option>
+                <option value="low">Низкий</option>
+              </select><span data-icon="chevron"></span>
+            </label>
+            <label class="select-filter">
+              <span data-icon="layers"></span>
+              <select id="filter-stage" aria-label="Фильтр по этапу">
+                <option value="">Этап</option>
+                <option value="todo">К выполнению</option>
+                <option value="doing">В работе</option>
+                <option value="review">На проверке</option>
+                <option value="done">Готово</option>
+              </select><span data-icon="chevron"></span>
+            </label>
+            <label class="select-filter">
+              <span data-icon="calendar"></span>
+              <select id="filter-due" aria-label="Фильтр по сроку">
+                <option value="">Срок</option>
+                <option value="today">Сегодня</option>
+                <option value="week">Следующие 7 дней</option>
+                <option value="overdue">Просрочен</option>
+                <option value="none">Без срока</option>
+              </select><span data-icon="chevron"></span>
+            </label>
+            <button type="button" id="clear-filters" class="button button-quiet" hidden>Сбросить</button>
+          </div>
+        </div>
+        <div id="workspace" aria-busy="true"><p class="state-message">Загрузка задач…</p></div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="task-dialog" aria-labelledby="dialog-title">
+    <form id="task-form" class="task-form">
+      <div class="dialog-heading">
+        <h2 id="dialog-title">Новая задача</h2>
+        <button type="button" class="icon-button" data-action="close" aria-label="Закрыть"><span data-icon="close"></span></button>
+      </div>
+      <label class="form-field">Название <input name="title" maxlength="120" autocomplete="off" required autofocus placeholder="Что нужно сделать?"></label>
+      <label class="form-field">Описание <textarea name="notes" maxlength="2000" rows="3" placeholder="Детали задачи"></textarea></label>
+      <div class="form-grid">
+        <label class="form-field">Этап
+          <select name="stage">
+            <option value="todo">К выполнению</option>
+            <option value="doing">В работе</option>
+            <option value="review">На проверке</option>
+            <option value="done">Готово</option>
+          </select>
+        </label>
+        <label class="form-field">Приоритет
+          <select name="priority">
+            <option value="high">Высокий</option>
+            <option value="normal" selected>Средний</option>
+            <option value="low">Низкий</option>
+          </select>
+        </label>
+      </div>
+      <label class="form-field">Срок <input name="due" type="date" min="1900-01-01" max="9999-12-31"></label>
+      <p class="form-error" id="form-error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button type="button" id="delete-task" class="button button-danger" data-action="confirm-delete" hidden>Удалить</button>
+        <button type="button" class="button button-secondary" data-action="close">Отмена</button>
+        <button type="submit" id="save-task" class="button button-primary">Добавить</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="delete-dialog" aria-labelledby="delete-title">
+    <form method="dialog" class="task-form">
+      <h2 id="delete-title">Удалить задачу?</h2>
+      <p class="delete-description" id="delete-description"></p>
+      <div class="dialog-actions">
+        <button type="submit" class="button button-secondary" value="cancel" autofocus>Отмена</button>
+        <button type="submit" class="button button-red" value="delete">Удалить</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="notice" class="notice" role="status" hidden></div>
+</body>
+</html>
